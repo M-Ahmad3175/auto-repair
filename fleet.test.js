@@ -63,3 +63,24 @@ test("F44 protects open bookings and isolates two browsers", async () => {
   assert.equal((await other("PUT", path, car)).status, 404);
   assert.equal((await other("DELETE", path)).status, 404);
 });
+
+test("F44 preserves completed service history when a vehicle is removed", async () => {
+  const api = await session();
+  const fleet = await (await api()).json();
+  const bike = fleet.find((row) => row.registration === "LHR117");
+  const before = await db.query(
+    "SELECT id, service, active FROM bookings WHERE vehicle = $1",
+    [bike.id],
+  );
+  assert.equal(before.rows.length, 1);
+  const booking = before.rows[0];
+  assert.equal(booking.active, false);
+
+  assert.equal((await api("DELETE", "/" + bike.id)).status, 204);
+  const after = await db.query(
+    "SELECT id, service, active, vehicle FROM bookings WHERE id = $1",
+    [booking.id],
+  );
+  assert.deepEqual(after.rows, [{ ...booking, vehicle: null }]);
+  assert.equal((await api("DELETE", "/" + bike.id)).status, 404);
+});
