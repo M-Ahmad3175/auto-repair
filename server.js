@@ -4,12 +4,52 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { PGlite } from "@electric-sql/pglite";
 
-const db = process.env.DATABASE_URL
-  ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
-  : new PGlite(process.env.DATA_DIR || "./data");
+async function connect() {
+  if (process.env.DATABASE_URL)
+    return new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  if (!process.env.RENDER && !process.env.NATIVE_DEMO)
+    return new PGlite(process.env.DATA_DIR || "./data");
+  // Render's free container has little RAM. Run PostgreSQL natively on loopback.
+  const { default: EmbeddedPostgres } = await import("embedded-postgres");
+  const password = randomUUID();
+  const port = 55432;
+  const cluster = new EmbeddedPostgres({
+    databaseDir: "./data/demo-" + randomUUID(),
+    user: "postgres",
+    password,
+    port,
+    persistent: false,
+    authMethod: "scram-sha-256",
+    postgresFlags: [
+      "-c",
+      "listen_addresses=127.0.0.1",
+      "-c",
+      "shared_buffers=16MB",
+      "-c",
+      "unix_socket_directories=",
+      "-c",
+      "max_connections=15",
+    ],
+  });
+  await cluster.initialise();
+  await cluster.start();
+  return new pg.Pool({
+    host: "127.0.0.1",
+    port,
+    password,
+    user: "postgres",
+    database: "postgres",
+    max: 4,
+  });
+}
+const db = await connect();
 const schema = await readFile("schema.sql", "utf8");
 if (db.exec) await db.exec(schema);
 else await db.query(schema);
+if (process.env.RENDER)
+  await db.query(
+    "CREATE TABLE IF NOT EXISTS demo_sessions(fleet uuid PRIMARY KEY)",
+  );
 const app = express();
 app.use(express.static("dist"));
 app.use("/api", express.json({ limit: "5kb" }), (req, res, next) => {
@@ -32,7 +72,18 @@ app.use("/api", express.json({ limit: "5kb" }), (req, res, next) => {
   next();
 });
 app.get("/api/vehicles", async (req, res) => {
+  if (!req.newFleet && process.env.RENDER) {
+    const known = await db.query("SELECT 1 FROM demo_sessions WHERE fleet=$1", [
+      req.fleet,
+    ]);
+    req.newFleet = !known.rows.length;
+  }
   if (req.newFleet) {
+    if (process.env.RENDER)
+      await db.query(
+        "INSERT INTO demo_sessions(fleet) VALUES ($1) ON CONFLICT DO NOTHING",
+        [req.fleet],
+      );
     await db.query(
       `WITH added AS (
       INSERT INTO vehicles(fleet,registration,make,model,year,kind) VALUES
