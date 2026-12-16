@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="215" viewBox="0 0 520 215">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#c5daea"/><stop offset="1" stop-color="#819dbb"/></linearGradient>
+<linearGradient id="glass" x2="1" y2=".5"><stop stop-color="#557798"/><stop offset="1" stop-color="#102237"/></linearGradient>
+<g id="wheel"><circle r="31" fill="#091524"/><circle r="21" fill="#52677d" stroke="#c5d6df" stroke-width="3"/><circle r="12" fill="none" stroke="#bfcedb" stroke-width="12" stroke-dasharray="4 6.47"/><circle r="5" fill="#20304a"/></g>
+</defs>
+<path fill="#fe7537" d="M300 0h130L313 215H183zM450 0h14L347 215h-14z"/>
+<g stroke="#85abcc" opacity=".35" fill="none"><path d="M8 186h504M22 191h308M90 75h56M39 92h70M65 105h111M430 92h80M400 107h85M82 140H5"/><circle cx="268" cy="110" r="135"/><circle cx="268" cy="110" r="148"/></g>
+<ellipse cx="265" cy="183" rx="207" ry="9" fill="#081424"/>
+<path d="M74 158l6-50 15-12 22-40q4-8 19-8h142q22 0 38 11l63 44 62 13q14 4 16 18l4 24-20 9H96Z" fill="url(#metal)" stroke="#e4effc" stroke-width="2"/>
+<path d="M102 98l20-35q2-5 9-5h147q15 0 31 10l49 35z" fill="url(#glass)" stroke="#172940" stroke-width="5"/>
+<path d="M166 56l-5 44m87-44 4 46" stroke="#16253a" stroke-width="10"/>
+<path d="M162 107l-2 37 12 12h76l5-50m91 0 6 41" fill="none" stroke="#7891a9"/>
+<path d="M77 145l101 6h173l81-5-6 16H80z" fill="#223853"/>
+<path d="M177 146l25-30h15l-25 30zm24 0 25-30h8l-25 30z" fill="#ff6b23"/>
+<path d="M78 110h20l-3 15H77" fill="#d74930"/><path d="M415 119l34 6 5 11-31-6z" fill="#fff"/>
+<path d="M327 102h19M262 113h12m-101 0h12" stroke="#243b54" stroke-width="6" stroke-linecap="round"/>
+<use href="#wheel" x="136" y="155"/><use href="#wheel" x="389" y="155"/>
+</svg>
