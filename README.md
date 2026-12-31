@@ -2,7 +2,20 @@
 
 A bilingual fleet register for a vehicle repair and roadside assistance marketplace in Pakistan. This release covers vehicle management (F44) and English/Urdu layouts (F06) across three screens.
 
-[Live demo](https://auto-repair-fleet-3175.onrender.com) · [Interactive prototype](https://www.figma.com/proto/cdwpoA0FWBfKqIFd1gdi9f/Auto-Repair?node-id=1-76) · [Product backlog](docs/backlog.csv)
+## Project links
+
+| Resource | What to explore |
+| --- | --- |
+| [Live demo](https://auto-repair-fleet-3175.onrender.com) | Add, search, edit and delete vehicles in the working app. |
+| [Figma design file](https://www.figma.com/design/cdwpoA0FWBfKqIFd1gdi9f/Auto-Repair?node-id=16-2) | Browse the designs for all eight modules. |
+| [Interactive prototype](https://www.figma.com/proto/cdwpoA0FWBfKqIFd1gdi9f/Auto-Repair?page-id=0-1&node-id=16-2&starting-point-node-id=16%3A2) | Choose a module from the dashboard and follow its user flows. |
+| [Viva presentation](https://www.figma.com/proto/cdwpoA0FWBfKqIFd1gdi9f/Auto-Repair?page-id=12-2&node-id=65-2) | Step through all 62 screens using the left and right arrows. |
+| [Fleet walkthrough](https://www.figma.com/proto/cdwpoA0FWBfKqIFd1gdi9f/Auto-Repair?node-id=1-76) | Preview the vehicle management workflow for F44. |
+| [Jira board](https://umt-team-ck535x5g.atlassian.net/jira/software/projects/SCRUM/boards/1) | Track sprint tasks and review their status. |
+| [Slack · #auto-repair-sre](https://app.slack.com/client/T0CSYUVQGR3/C0CSQ4QLF2T) | Read team discussions and testing updates. |
+| [Product backlog](docs/backlog.csv) | Review user stories and acceptance criteria. |
+
+The Jira board and private Slack channel require access through an authorized account.
 
 ![Fleet overview illustration](public/fleet.svg)
 
@@ -29,7 +42,7 @@ The default local database is PostgreSQL via PGlite in the ignored data director
 4. Open LEA421 and check why deletion is disabled. Delete ABC909 instead and confirm.
 5. Switch to Urdu, filter the fleet and export the visible results.
 
-The Figma walkthrough uses Add vehicle → Save vehicle → ABC909 → Delete → Confirm deletion. Its inputs illustrate the interaction. The running app accepts data.
+The Figma fleet walkthrough uses Add vehicle → Save vehicle → ABC909 → Delete → Confirm deletion. Its inputs illustrate the interaction. The running app accepts data.
 
 ## How the demo works
 
