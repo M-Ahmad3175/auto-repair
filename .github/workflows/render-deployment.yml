@@ -1,0 +1,47 @@
+name: Record verified Render deployment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-deployment.yml']
+  workflow_dispatch:
+    inputs:
+      live_sha:
+        description: Full commit SHA marked live on Render
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      LIVE_URL: https://auto-repair-fleet-3175.onrender.com
+      # Render dep-dch95n49v7es73afjm1g. This workflow reports an existing release.
+      LIVE_SHA: ${{ inputs.live_sha || '3a0be29749ba452d4eb70b73f18ff2c6fb78fe16' }}
+    steps:
+      - name: Verify the deployed frontend and vehicle API
+        run: |
+          [[ "$LIVE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          for attempt in {1..10}; do
+            if curl -fsS --max-time 15 "$LIVE_URL/" -o index.html && grep -Fq '<title>Fleet · Auto Repair</title>' index.html; then
+              curl -fsS --max-time 30 "$LIVE_URL/api/vehicles" | jq -e 'type == "array" and any(.[]; has("registration") and has("make"))'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Publish the verified release to GitHub Deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/deployments"
+          id=$(gh api "$api?sha=$LIVE_SHA&environment=production" --jq '.[0].id // empty')
+          if [[ -z "$id" ]]; then
+            id=$(jq -n --arg ref "$LIVE_SHA" '{ref:$ref,environment:"production",auto_merge:false,required_contexts:[],production_environment:true,description:"Auto Repair on Render"}' | gh api "$api" --input - --jq .id)
+          fi
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "$api/$id/statuses" -f state=success -f environment_url="$LIVE_URL" -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -f description="Verified Render frontend and vehicle API" --jq .state
